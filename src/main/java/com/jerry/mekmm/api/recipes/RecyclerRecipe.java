@@ -123,5 +123,15 @@ public abstract class RecyclerRecipe extends MekanismRecipe<SingleRecipeInput> i
          * @implNote return a new copy or ItemStack.EMPTY
          */
         ItemStack nextChanceOutput();
+
+        default ItemStack batchChanceOutput(int operations) {
+            ItemStack chanceOutput = getMaxChanceOutput();
+            int scaledAmount = 0;
+            for (int i = 0; i < operations; i++) {
+                ItemStack nextOutput = nextChanceOutput();
+                scaledAmount += nextOutput.getCount();
+            }
+            return scaledAmount > 0 ? chanceOutput.copyWithCount(scaledAmount) : ItemStack.EMPTY;
+        }
     }
 }

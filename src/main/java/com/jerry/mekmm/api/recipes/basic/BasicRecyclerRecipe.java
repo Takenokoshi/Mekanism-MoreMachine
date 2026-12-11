@@ -4,6 +4,7 @@ import com.jerry.mekmm.api.recipes.MoreMachineRecipeSerializers;
 import com.jerry.mekmm.api.recipes.RecyclerRecipe;
 
 import mekanism.api.annotations.NothingNullByDefault;
+import mekanism.api.math.MathUtils;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 
 import net.minecraft.world.item.ItemStack;
@@ -126,6 +127,23 @@ public class BasicRecyclerRecipe extends RecyclerRecipe {
                 }
             }
             return ItemStack.EMPTY;
+        }
+
+        @Override
+        public ItemStack batchChanceOutput(int operations) {
+            if (chance == 0) {
+                return ItemStack.EMPTY;
+            } else if (chance == 1) {
+                return chanceOutput.copyWithCount(chanceOutput.getCount() * operations);
+            }
+            double mean = chance * operations;
+            if (mean <= 16 || (1 - chance) * operations <= 16) {
+                return ChanceOutput.super.batchChanceOutput(operations);
+            }
+            double standardDeviation = Math.sqrt(mean * (1 - chance));
+            operations = MathUtils
+                    .clampToInt(Math.clamp(mean + RANDOM.nextGaussian() * standardDeviation, 0, operations));
+            return chanceOutput.copyWithCount(chanceOutput.getCount() * operations);
         }
     }
 }
